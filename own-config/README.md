@@ -4,13 +4,41 @@ An Android library for fetching a Remote Config compatible JSON response from a 
 endpoint. It has no Firebase SDK or Google Play Services dependency. Fetch methods return
 `CompletableFuture` values.
 
+## Publish and consume
+
+Pushing a version tag such as `v1.0.0` builds the release AAR, uploads it as a workflow artifact,
+and publishes Maven coordinates `com.ishdemon.ownconfig:own-config:1.0.0` to GitHub Packages. You can
+also publish manually from the Actions tab by entering a version. Pull requests build the AAR without
+publishing it. GitHub Actions uses the repository's `GITHUB_TOKEN`; no publish secret is required.
+
+To consume the package, add the GitHub Maven repository to the consuming app's dependency repositories
+and provide GitHub Packages read credentials (a token with `read:packages`):
+
+```kotlin
+repositories {
+    maven {
+        url = uri("https://maven.pkg.github.com/OWNER/REPOSITORY")
+        credentials {
+            username = providers.gradleProperty("gpr.user").orNull ?: System.getenv("GITHUB_ACTOR")
+            password = providers.gradleProperty("gpr.key").orNull ?: System.getenv("GITHUB_TOKEN")
+        }
+    }
+}
+```
+
+Then add the dependency:
+
+```kotlin
+implementation("com.ishdemon.ownconfig:own-config:1.0.0")
+```
+
 ## Configure endpoint
 
 The consuming Android app sets the complete endpoint URL in its own Gradle configuration:
 
 ```properties
 ownConfigFetchEndpoint=https://config.example.com/remote-config/fetch
-    ownConfigEncryptionKey=provide-a-16-24-or-32-byte-key
+ownConfigEncryptionKey=provide-a-16-24-or-32-byte-key
 ```
 
 Pass these to Gradle with `-PownConfigFetchEndpoint=... -PownConfigEncryptionKey=...`.
